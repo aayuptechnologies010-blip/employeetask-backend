@@ -12,6 +12,7 @@ const app = express();
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
+  "https://employeetask-admin-panel.onrender.com",
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
