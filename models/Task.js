@@ -7,7 +7,7 @@ const taskSchema = new mongoose.Schema({
   name: { type: String, required: true },
   description: { type: String, default: "" },
   status: { type: String, enum: ["Pending", "In Progress", "Completed"], default: "Pending" },
-  priority: { type: String, enum: ["Low", "Medium", "High"], default: "Medium" },
+  priority: { type: String, enum: ["Low", "Medium", "High", "Critical"], default: "Medium" },
   category: { type: String, default: "General" },
   deadline: { type: String, required: true },
 }, { timestamps: true });

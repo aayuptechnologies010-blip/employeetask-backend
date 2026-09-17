@@ -48,14 +48,28 @@ const createTask = async (req, res) => {
 // PUT /api/tasks/:id  (admin only)
 const updateTask = async (req, res) => {
   try {
-    const emp = req.body.employeeId
-      ? await Employee.findOne({ id: req.body.employeeId })
-      : null;
+    const { name, description, priority, deadline, category, employeeId } = req.body;
+    let emp = null;
+    if (employeeId !== undefined) {
+      emp = await Employee.findOne({ id: employeeId });
+      if (!emp) return res.status(404).json({ message: "Employee not found" });
+    }
+
+    const updateFields = {};
+    if (name !== undefined) updateFields.name = name;
+    if (description !== undefined) updateFields.description = description;
+    if (priority !== undefined) updateFields.priority = priority;
+    if (deadline !== undefined) updateFields.deadline = deadline;
+    if (category !== undefined) updateFields.category = category;
+    if (employeeId !== undefined) {
+      updateFields.employeeId = employeeId;
+      updateFields.employeeName = emp.name;
+    }
 
     const task = await Task.findOneAndUpdate(
       { id: req.params.id },
-      { ...req.body, ...(emp && { employeeName: emp.name }) },
-      { new: true }
+      updateFields,
+      { new: true, runValidators: true }
     );
     if (!task) return res.status(404).json({ message: "Task not found" });
     res.json(task);

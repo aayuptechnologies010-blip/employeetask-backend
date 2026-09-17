@@ -86,12 +86,9 @@ const updateProfile = async (req, res) => {
   const updateData = {};
 
   if (name) updateData.name = name;
-  if (email) updateData.email = email.toLowerCase();
   if (bio !== undefined) updateData.bio = bio;
   if (avatarUrl) updateData.avatarUrl = avatarUrl;
   if (password) {
-    // We must hash it manually since we are using updateOne/findOneAndUpdate or let the pre-save hook do it.
-    // If we use findOne and save, the pre-save hook runs.
     updateData.password = password; 
   }
 
@@ -101,9 +98,18 @@ const updateProfile = async (req, res) => {
     
     if (!user) return res.status(404).json({ message: "User not found" });
 
+    if (email && email.toLowerCase() !== user.email) {
+      const emailQuery = email.toLowerCase();
+      const existingAdmin = await Admin.findOne({ email: emailQuery });
+      const existingEmployee = await Employee.findOne({ email: emailQuery });
+      if (existingAdmin || existingEmployee) {
+        return res.status(400).json({ message: "Email already in use" });
+      }
+      user.email = emailQuery;
+    }
+
     // Update fields
     if (name) user.name = name;
-    if (email) user.email = email.toLowerCase();
     if (bio !== undefined) user.bio = bio;
     if (avatarUrl) user.avatarUrl = avatarUrl;
     if (password) user.password = password; // Will be hashed by pre-save hook

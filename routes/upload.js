@@ -28,21 +28,20 @@ const upload = multer({ storage: storage, fileFilter: fileFilter });
 
 // POST /api/upload
 router.post("/", protect, upload.single("image"), (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ message: "Please upload a file" });
-    }
-    
-    // Construct the URL path where the image can be accessed
-    const fileUrl = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
-    
-    res.status(200).json({
-      message: "File uploaded successfully",
-      url: fileUrl,
-    });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  if (!req.file) {
+    return res.status(400).json({ message: "Please upload a file" });
   }
+  const fileUrl = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
+  res.status(200).json({ message: "File uploaded successfully", url: fileUrl });
+});
+
+// Multer error handler
+router.use((err, req, res, next) => {
+  if (err.message === "Not an image! Please upload an image.")
+    return res.status(400).json({ message: err.message });
+  if (err.code === "LIMIT_FILE_SIZE")
+    return res.status(400).json({ message: "File too large" });
+  res.status(500).json({ message: err.message });
 });
 
 module.exports = router;

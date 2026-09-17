@@ -25,7 +25,8 @@ const createEmployee = async (req, res) => {
 
   try {
     const exists = await Employee.findOne({ email: email.toLowerCase() });
-    if (exists) return res.status(400).json({ message: "Email already exists" });
+    const adminExists = await require("../models/Admin").findOne({ email: email.toLowerCase() });
+    if (exists || adminExists) return res.status(400).json({ message: "Email already exists" });
 
     const id  = "emp_" + Date.now().toString().slice(-6);
     const emp = await Employee.create({
@@ -60,7 +61,9 @@ const deleteEmployee = async (req, res) => {
     if (!emp) return res.status(404).json({ message: "Employee not found" });
 
     await Employee.deleteOne({ id: req.params.id });
-    res.json({ message: "Employee removed" });
+    await require("../models/Task").deleteMany({ employeeId: req.params.id });
+    await require("../models/Report").deleteMany({ employeeId: req.params.id });
+    res.json({ message: "Employee removed along with tasks and reports" });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -133,9 +136,11 @@ const updateEmployee = async (req, res) => {
 
     // Check duplicate email
     if (email && email.toLowerCase() !== emp.email.toLowerCase()) {
-      const exists = await Employee.findOne({ email: email.toLowerCase() });
-      if (exists) return res.status(400).json({ message: "Email already taken" });
-      emp.email = email.toLowerCase();
+      const emailQuery = email.toLowerCase();
+      const exists = await Employee.findOne({ email: emailQuery });
+      const adminExists = await require("../models/Admin").findOne({ email: emailQuery });
+      if (exists || adminExists) return res.status(400).json({ message: "Email already taken" });
+      emp.email = emailQuery;
     }
 
     if (name) emp.name = name;

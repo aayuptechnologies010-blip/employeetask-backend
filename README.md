@@ -39,10 +39,14 @@ npm start         # production
 |--------|-------|--------|
 | POST | /api/auth/login | Public |
 | GET | /api/auth/me | Protected |
+| PUT | /api/auth/profile | Protected |
 | GET | /api/employees | Protected |
 | POST | /api/employees | Admin |
+| GET | /api/employees/:id | Admin |
+| PUT | /api/employees/:id | Admin |
 | DELETE | /api/employees/:id | Admin |
 | PATCH | /api/employees/:id/rating | Admin |
+| PATCH | /api/employees/:id/status | Admin |
 | GET | /api/tasks | Protected |
 | POST | /api/tasks | Admin |
 | PUT | /api/tasks/:id | Admin |
@@ -53,3 +57,4 @@ npm start         # production
 | PATCH | /api/reports/:id/review | Admin |
 | GET | /api/notifications | Protected |
 | PATCH | /api/notifications/mark-all-read | Protected |
+| POST | /api/upload | Protected |

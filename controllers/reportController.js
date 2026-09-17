@@ -19,6 +19,9 @@ const createReport = async (req, res) => {
     return res.status(400).json({ message: "taskId and summary are required" });
   if (!summary.trim() || summary.trim().length < 20)
     return res.status(400).json({ message: "Summary must be at least 20 characters" });
+  const parsedHours = Number(hours);
+  if (hours !== undefined && (isNaN(parsedHours) || parsedHours < 1 || parsedHours > 12))
+    return res.status(400).json({ message: "Hours must be between 1 and 12" });
 
   const today = new Date().toISOString().split("T")[0];
 
